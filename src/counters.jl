@@ -19,7 +19,7 @@ function start_counters(evtset::EventSet)
         throw(ArgumentError("number of PAPI.Events must be ≤ PAPI.num_counters(), got $nevts"))
 	end
 
-    @papichk ccall((:PAPI_start, libpapi), Cint, (Cint, ), evtset)
+    @papichk API.PAPI_start(evtset)
     evtset
 end
 
@@ -32,7 +32,7 @@ start_counters(evts::Event...) = start_counters(collect(Event, evts))
 Reset counters and leaves them running after the call.
 """
 function reset_counters!(evtset::EventSet)
-	@papichk ccall((:PAPI_reset, libpapi), Cint, (Cint,), evtset)
+	@papichk API.PAPI_reset(evtset)
 	evtset
 end
 
@@ -61,8 +61,8 @@ The user must provide a vector of the correct size (equal to the number of event
 """
 function accum_counters!(evtset::EventSet, values::ContiguousArray{Counts})
 	@assert length(evtset) == length(values)
-  @papichk ccall((:PAPI_accum, libpapi), Cint, (Cint, Ptr{Counts}), evtset, values)
-  values
+    @papichk API.PAPI_accum(evtset, values)
+    values
 end
 
 """
@@ -75,7 +75,7 @@ The user must provide a vector of the correct size (equal to the number of event
 """
 function stop_counters!(evtset::EventSet, values::ContiguousArray{Counts})
 	@assert length(evtset) == length(values)
-	@papichk ccall((:PAPI_stop, libpapi), Cint, (Cint, Ptr{Counts}), evtset, values)
+	@papichk API.PAPI_stop(evtset, values)
 	values
 end
 
@@ -89,4 +89,3 @@ function stop_counters(evtset::EventSet)
 	values = Vector{Counts}(undef, length(evtset))
 	stop_counters!(evtset, values)
 end
-

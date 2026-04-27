@@ -1,7 +1,14 @@
 module API
 
-import ..PAPI: libpapi
+import ..libpapi
+
 PAPI_VERSION_NUMBER(maj,min,rev,inc) = (((maj)<<24) | ((min)<<16) | ((rev)<<8) | (inc))
+
+const PAPI_NATIVE_MASK = 0x40000000 % Cint
+
+const PAPI_PRESET_MASK = 0x80000000 % Cint
+
+const PAPI_UE_MASK = 0xc0000000 % Cint
 
 
 function PAPI_get_event_component(EventCode)
@@ -12,7 +19,7 @@ function PAPI_strerror(arg1)
     ccall((:PAPI_strerror, libpapi), Ptr{Cchar}, (Cint,), arg1)
 end
 
-const var"##Ctag#304" = UInt32
+const var"##Ctag#313" = UInt32
 const PAPI_L1_DCM_idx = 0 % UInt32
 const PAPI_L1_ICM_idx = 1 % UInt32
 const PAPI_L2_DCM_idx = 2 % UInt32
@@ -123,30 +130,33 @@ const PAPI_VEC_DP_idx = 106 % UInt32
 const PAPI_REF_CYC_idx = 107 % UInt32
 const PAPI_END_idx = 108 % UInt32
 
-const var"##Ctag#305" = UInt32
+const var"##Ctag#314" = UInt32
 const PAPI_ENUM_EVENTS = 0 % UInt32
 const PAPI_ENUM_FIRST = 1 % UInt32
-const PAPI_PRESET_ENUM_AVAIL = 2 % UInt32
-const PAPI_PRESET_ENUM_MSC = 3 % UInt32
-const PAPI_PRESET_ENUM_INS = 4 % UInt32
-const PAPI_PRESET_ENUM_IDL = 5 % UInt32
-const PAPI_PRESET_ENUM_BR = 6 % UInt32
-const PAPI_PRESET_ENUM_CND = 7 % UInt32
-const PAPI_PRESET_ENUM_MEM = 8 % UInt32
-const PAPI_PRESET_ENUM_CACH = 9 % UInt32
-const PAPI_PRESET_ENUM_L1 = 10 % UInt32
-const PAPI_PRESET_ENUM_L2 = 11 % UInt32
-const PAPI_PRESET_ENUM_L3 = 12 % UInt32
-const PAPI_PRESET_ENUM_TLB = 13 % UInt32
-const PAPI_PRESET_ENUM_FP = 14 % UInt32
-const PAPI_NTV_ENUM_UMASKS = 15 % UInt32
-const PAPI_NTV_ENUM_UMASK_COMBOS = 16 % UInt32
-const PAPI_NTV_ENUM_IARR = 17 % UInt32
-const PAPI_NTV_ENUM_DARR = 18 % UInt32
-const PAPI_NTV_ENUM_OPCM = 19 % UInt32
-const PAPI_NTV_ENUM_IEAR = 20 % UInt32
-const PAPI_NTV_ENUM_DEAR = 21 % UInt32
-const PAPI_NTV_ENUM_GROUPS = 22 % UInt32
+const PAPI_PRESET_ENUM_FIRST_COMP = 2 % UInt32
+const PAPI_PRESET_ENUM_AVAIL = 3 % UInt32
+const PAPI_PRESET_ENUM_MSC = 4 % UInt32
+const PAPI_PRESET_ENUM_INS = 5 % UInt32
+const PAPI_PRESET_ENUM_IDL = 6 % UInt32
+const PAPI_PRESET_ENUM_BR = 7 % UInt32
+const PAPI_PRESET_ENUM_CND = 8 % UInt32
+const PAPI_PRESET_ENUM_MEM = 9 % UInt32
+const PAPI_PRESET_ENUM_CACH = 10 % UInt32
+const PAPI_PRESET_ENUM_L1 = 11 % UInt32
+const PAPI_PRESET_ENUM_L2 = 12 % UInt32
+const PAPI_PRESET_ENUM_L3 = 13 % UInt32
+const PAPI_PRESET_ENUM_TLB = 14 % UInt32
+const PAPI_PRESET_ENUM_FP = 15 % UInt32
+const PAPI_PRESET_ENUM_CPU = 16 % UInt32
+const PAPI_PRESET_ENUM_CPU_AVAIL = 17 % UInt32
+const PAPI_NTV_ENUM_UMASKS = 18 % UInt32
+const PAPI_NTV_ENUM_UMASK_COMBOS = 19 % UInt32
+const PAPI_NTV_ENUM_IARR = 20 % UInt32
+const PAPI_NTV_ENUM_DARR = 21 % UInt32
+const PAPI_NTV_ENUM_OPCM = 22 % UInt32
+const PAPI_NTV_ENUM_IEAR = 23 % UInt32
+const PAPI_NTV_ENUM_DEAR = 24 % UInt32
+const PAPI_NTV_ENUM_GROUPS = 25 % UInt32
 
 const PAPI_thread_id_t = Culong
 
@@ -170,6 +180,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_all_thr_spec}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_all_thr_spec, private::Bool = false)
+    (:num, :id, :data, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_all_thr_spec_t = _papi_all_thr_spec
@@ -202,6 +220,14 @@ function Base.setproperty!(x::Ptr{_papi_sprofil}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_sprofil, private::Bool = false)
+    (:pr_base, :pr_size, :pr_off, :pr_scale, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_sprofil_t = _papi_sprofil
 
 struct _papi_itimer_option
@@ -227,6 +253,14 @@ function Base.setproperty!(x::Ptr{_papi_itimer_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_itimer_option, private::Bool = false)
+    (:itimer_num, :itimer_sig, :ns, :flags, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_itimer_option_t = _papi_itimer_option
 
 struct _papi_inherit_option
@@ -248,6 +282,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_inherit_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_inherit_option, private::Bool = false)
+    (:eventset, :inherit, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_inherit_option_t = _papi_inherit_option
@@ -274,6 +316,14 @@ function Base.setproperty!(x::Ptr{_papi_domain_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_domain_option, private::Bool = false)
+    (:def_cidx, :eventset, :domain, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_domain_option_t = _papi_domain_option
 
 struct _papi_granularity_option
@@ -296,6 +346,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_granularity_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_granularity_option, private::Bool = false)
+    (:def_cidx, :eventset, :granularity, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_granularity_option_t = _papi_granularity_option
@@ -323,10 +381,18 @@ function Base.setproperty!(x::Ptr{_papi_preload_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_preload_option, private::Bool = false)
+    (:lib_preload_env, :lib_preload_sep, :lib_dir_env, :lib_dir_sep, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_preload_info_t = _papi_preload_option
 
 struct _papi_component_option
-    data::NTuple{2272, UInt8}
+    data::NTuple{3296, UInt8}
 end
 
 function Base.getproperty(x::Ptr{_papi_component_option}, f::Symbol)
@@ -338,34 +404,36 @@ function Base.getproperty(x::Ptr{_papi_component_option}, f::Symbol)
     f === :kernel_version && return Ptr{NTuple{64, Cchar}}(x + 448)
     f === :disabled_reason && return Ptr{NTuple{1024, Cchar}}(x + 512)
     f === :disabled && return Ptr{Cint}(x + 1536)
-    f === :initialized && return Ptr{Cint}(x + 1540)
-    f === :CmpIdx && return Ptr{Cint}(x + 1544)
-    f === :num_cntrs && return Ptr{Cint}(x + 1548)
-    f === :num_mpx_cntrs && return Ptr{Cint}(x + 1552)
-    f === :num_preset_events && return Ptr{Cint}(x + 1556)
-    f === :num_native_events && return Ptr{Cint}(x + 1560)
-    f === :default_domain && return Ptr{Cint}(x + 1564)
-    f === :available_domains && return Ptr{Cint}(x + 1568)
-    f === :default_granularity && return Ptr{Cint}(x + 1572)
-    f === :available_granularities && return Ptr{Cint}(x + 1576)
-    f === :hardware_intr_sig && return Ptr{Cint}(x + 1580)
-    f === :component_type && return Ptr{Cint}(x + 1584)
-    f === :pmu_names && return Ptr{NTuple{80, Ptr{Cchar}}}(x + 1592)
-    f === :reserved && return Ptr{NTuple{8, Cint}}(x + 2232)
-    f === :hardware_intr && return (Ptr{Cuint}(x + 2264), 0, 1)
-    f === :precise_intr && return (Ptr{Cuint}(x + 2264), 1, 1)
-    f === :posix1b_timers && return (Ptr{Cuint}(x + 2264), 2, 1)
-    f === :kernel_profile && return (Ptr{Cuint}(x + 2264), 3, 1)
-    f === :kernel_multiplex && return (Ptr{Cuint}(x + 2264), 4, 1)
-    f === :fast_counter_read && return (Ptr{Cuint}(x + 2264), 5, 1)
-    f === :fast_real_timer && return (Ptr{Cuint}(x + 2264), 6, 1)
-    f === :fast_virtual_timer && return (Ptr{Cuint}(x + 2264), 7, 1)
-    f === :attach && return (Ptr{Cuint}(x + 2264), 8, 1)
-    f === :attach_must_ptrace && return (Ptr{Cuint}(x + 2264), 9, 1)
-    f === :cntr_umasks && return (Ptr{Cuint}(x + 2264), 10, 1)
-    f === :cpu && return (Ptr{Cuint}(x + 2264), 11, 1)
-    f === :inherit && return (Ptr{Cuint}(x + 2264), 12, 1)
-    f === :reserved_bits && return (Ptr{Cuint}(x + 2264), 13, 19)
+    f === :partially_disabled_reason && return Ptr{NTuple{1024, Cchar}}(x + 1540)
+    f === :partially_disabled && return Ptr{Cint}(x + 2564)
+    f === :initialized && return Ptr{Cint}(x + 2568)
+    f === :CmpIdx && return Ptr{Cint}(x + 2572)
+    f === :num_cntrs && return Ptr{Cint}(x + 2576)
+    f === :num_mpx_cntrs && return Ptr{Cint}(x + 2580)
+    f === :num_preset_events && return Ptr{Cint}(x + 2584)
+    f === :num_native_events && return Ptr{Cint}(x + 2588)
+    f === :default_domain && return Ptr{Cint}(x + 2592)
+    f === :available_domains && return Ptr{Cint}(x + 2596)
+    f === :default_granularity && return Ptr{Cint}(x + 2600)
+    f === :available_granularities && return Ptr{Cint}(x + 2604)
+    f === :hardware_intr_sig && return Ptr{Cint}(x + 2608)
+    f === :component_type && return Ptr{Cint}(x + 2612)
+    f === :pmu_names && return Ptr{NTuple{80, Ptr{Cchar}}}(x + 2616)
+    f === :reserved && return Ptr{NTuple{8, Cint}}(x + 3256)
+    f === :hardware_intr && return (Ptr{Cuint}(x + 3288), 0, 1)
+    f === :precise_intr && return (Ptr{Cuint}(x + 3288), 1, 1)
+    f === :posix1b_timers && return (Ptr{Cuint}(x + 3288), 2, 1)
+    f === :kernel_profile && return (Ptr{Cuint}(x + 3288), 3, 1)
+    f === :kernel_multiplex && return (Ptr{Cuint}(x + 3288), 4, 1)
+    f === :fast_counter_read && return (Ptr{Cuint}(x + 3288), 5, 1)
+    f === :fast_real_timer && return (Ptr{Cuint}(x + 3288), 6, 1)
+    f === :fast_virtual_timer && return (Ptr{Cuint}(x + 3288), 7, 1)
+    f === :attach && return (Ptr{Cuint}(x + 3288), 8, 1)
+    f === :attach_must_ptrace && return (Ptr{Cuint}(x + 3288), 9, 1)
+    f === :cntr_umasks && return (Ptr{Cuint}(x + 3288), 10, 1)
+    f === :cpu && return (Ptr{Cuint}(x + 3288), 11, 1)
+    f === :inherit && return (Ptr{Cuint}(x + 3288), 12, 1)
+    f === :reserved_bits && return (Ptr{Cuint}(x + 3288), 13, 19)
     return getfield(x, f)
 end
 
@@ -373,43 +441,19 @@ function Base.getproperty(x::_papi_component_option, f::Symbol)
     r = Ref{_papi_component_option}(x)
     ptr = Base.unsafe_convert(Ptr{_papi_component_option}, r)
     fptr = getproperty(ptr, f)
-    begin
-        if fptr isa Ptr
-            return GC.@preserve(r, unsafe_load(fptr))
-        else
-            (baseptr, offset, width) = fptr
-            ty = eltype(baseptr)
-            baseptr32 = convert(Ptr{UInt32}, baseptr)
-            u64 = GC.@preserve(r, unsafe_load(baseptr32))
-            if offset + width > 32
-                u64 |= GC.@preserve(r, unsafe_load(baseptr32 + 4)) << 32
-            end
-            u64 = u64 >> offset & (1 << width - 1)
-            return u64 % ty
-        end
-    end
+    GC.@preserve r unsafe_load(fptr)
 end
 
 function Base.setproperty!(x::Ptr{_papi_component_option}, f::Symbol, v)
-    fptr = getproperty(x, f)
-    if fptr isa Ptr
-        unsafe_store!(getproperty(x, f), v)
-    else
-        (baseptr, offset, width) = fptr
-        baseptr32 = convert(Ptr{UInt32}, baseptr)
-        u64 = unsafe_load(baseptr32)
-        straddle = offset + width > 32
-        if straddle
-            u64 |= unsafe_load(baseptr32 + 4) << 32
-        end
-        mask = 1 << width - 1
-        u64 &= ~(mask << offset)
-        u64 |= (unsigned(v) & mask) << offset
-        unsafe_store!(baseptr32, u64 & typemax(UInt32))
-        if straddle
-            unsafe_store!(baseptr32 + 4, u64 >> 32)
-        end
-    end
+    unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_component_option, private::Bool = false)
+    (:name, :short_name, :description, :version, :support_version, :kernel_version, :disabled_reason, :disabled, :partially_disabled_reason, :partially_disabled, :initialized, :CmpIdx, :num_cntrs, :num_mpx_cntrs, :num_preset_events, :num_native_events, :default_domain, :available_domains, :default_granularity, :available_granularities, :hardware_intr_sig, :component_type, :pmu_names, :reserved, :hardware_intr, :precise_intr, :posix1b_timers, :kernel_profile, :kernel_multiplex, :fast_counter_read, :fast_real_timer, :fast_virtual_timer, :attach, :attach_must_ptrace, :cntr_umasks, :cpu, :inherit, :reserved_bits, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_component_info_t = _papi_component_option
@@ -436,6 +480,14 @@ function Base.setproperty!(x::Ptr{_papi_mpx_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_mpx_info, private::Bool = false)
+    (:timer_sig, :timer_num, :timer_us, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_mpx_info_t = _papi_mpx_info
 
 # typedef int ( * PAPI_debug_handler_t ) ( int code )
@@ -460,6 +512,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_debug_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_debug_option, private::Bool = false)
+    (:level, :handler, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_debug_option_t = _papi_debug_option
@@ -490,6 +550,14 @@ function Base.setproperty!(x::Ptr{_papi_address_map}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_address_map, private::Bool = false)
+    (:name, :text_start, :text_end, :data_start, :data_end, :bss_start, :bss_end, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_address_map_t = _papi_address_map
 
 struct _papi_program_info
@@ -513,6 +581,14 @@ function Base.setproperty!(x::Ptr{_papi_program_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_program_info, private::Bool = false)
+    (:fullname, :address_info, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_exe_info_t = _papi_program_info
 
 struct _papi_shared_lib_info
@@ -534,6 +610,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_shared_lib_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_shared_lib_info, private::Bool = false)
+    (:map, :count, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_shlib_info_t = _papi_shared_lib_info
@@ -563,6 +647,14 @@ function Base.setproperty!(x::Ptr{_papi_mh_tlb_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_mh_tlb_info, private::Bool = false)
+    (:type, :num_entries, :page_size, :associativity, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_mh_tlb_info_t = _papi_mh_tlb_info
 
 struct _papi_mh_cache_info
@@ -589,6 +681,14 @@ function Base.setproperty!(x::Ptr{_papi_mh_cache_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_mh_cache_info, private::Bool = false)
+    (:type, :size, :line_size, :num_lines, :associativity, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_mh_cache_info_t = _papi_mh_cache_info
 
 struct _papi_mh_level_info
@@ -612,6 +712,14 @@ function Base.setproperty!(x::Ptr{_papi_mh_level_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_mh_level_info, private::Bool = false)
+    (:tlb, :cache, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_mh_level_t = _papi_mh_level_info
 
 struct _papi_mh_info
@@ -633,6 +741,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_mh_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_mh_info, private::Bool = false)
+    (:levels, :level, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_mh_info_t = _papi_mh_info
@@ -679,6 +795,14 @@ function Base.setproperty!(x::Ptr{_papi_hw_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_hw_info, private::Bool = false)
+    (:ncpu, :threads, :cores, :sockets, :nnodes, :totalcpus, :vendor, :vendor_string, :model, :model_string, :revision, :cpuid_family, :cpuid_model, :cpuid_stepping, :cpu_max_mhz, :cpu_min_mhz, :mem_hierarchy, :virtualized, :virtual_vendor_string, :virtual_vendor_version, :mhz, :clock_mhz, :reserved, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_hw_info_t = _papi_hw_info
 
 struct _papi_attach_option
@@ -702,6 +826,14 @@ function Base.setproperty!(x::Ptr{_papi_attach_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_attach_option, private::Bool = false)
+    (:eventset, :tid, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_attach_option_t = _papi_attach_option
 
 struct _papi_cpu_option
@@ -723,6 +855,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_cpu_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_cpu_option, private::Bool = false)
+    (:eventset, :cpu_num, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_cpu_option_t = _papi_cpu_option
@@ -749,6 +889,14 @@ function Base.setproperty!(x::Ptr{_papi_multiplex_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_papi_multiplex_option, private::Bool = false)
+    (:eventset, :ns, :flags, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_multiplex_option_t = _papi_multiplex_option
 
 struct _papi_addr_range_option
@@ -773,6 +921,14 @@ end
 
 function Base.setproperty!(x::Ptr{_papi_addr_range_option}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::_papi_addr_range_option, private::Bool = false)
+    (:eventset, :start, :_end, :start_off, :end_off, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
 end
 
 const PAPI_addr_range_option_t = _papi_addr_range_option
@@ -813,6 +969,14 @@ function Base.setproperty!(x::Ptr{PAPI_option_t}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::PAPI_option_t, private::Bool = false)
+    (:preload, :debug, :inherit, :granularity, :defgranularity, :domain, :defdomain, :attach, :cpu, :multiplex, :itimer, :hw_info, :shlib_info, :exe_info, :cmp_info, :addr, :events_file, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 struct _dmem_t
     data::NTuple{96, UInt8}
 end
@@ -844,38 +1008,46 @@ function Base.setproperty!(x::Ptr{_dmem_t}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::_dmem_t, private::Bool = false)
+    (:peak, :size, :resident, :high_water_mark, :shared, :text, :library, :heap, :locked, :stack, :pagesize, :pte, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_dmem_info_t = _dmem_t
 
-const var"##Ctag#318" = UInt32
+const var"##Ctag#325" = UInt32
 const PAPI_LOCATION_CORE = 0 % UInt32
 const PAPI_LOCATION_CPU = 1 % UInt32
 const PAPI_LOCATION_PACKAGE = 2 % UInt32
 const PAPI_LOCATION_UNCORE = 3 % UInt32
 
-const var"##Ctag#319" = UInt32
+const var"##Ctag#326" = UInt32
 const PAPI_DATATYPE_INT64 = 0 % UInt32
 const PAPI_DATATYPE_UINT64 = 1 % UInt32
 const PAPI_DATATYPE_FP64 = 2 % UInt32
 const PAPI_DATATYPE_BIT64 = 3 % UInt32
 
-const var"##Ctag#320" = UInt32
+const var"##Ctag#327" = UInt32
 const PAPI_VALUETYPE_RUNNING_SUM = 0 % UInt32
 const PAPI_VALUETYPE_ABSOLUTE = 1 % UInt32
 
-const var"##Ctag#321" = UInt32
+const var"##Ctag#328" = UInt32
 const PAPI_TIMESCOPE_SINCE_START = 0 % UInt32
 const PAPI_TIMESCOPE_SINCE_LAST = 1 % UInt32
 const PAPI_TIMESCOPE_UNTIL_NEXT = 2 % UInt32
 const PAPI_TIMESCOPE_POINT = 3 % UInt32
 
-const var"##Ctag#322" = UInt32
+const var"##Ctag#329" = UInt32
 const PAPI_UPDATETYPE_ARBITRARY = 0 % UInt32
 const PAPI_UPDATETYPE_PUSH = 1 % UInt32
 const PAPI_UPDATETYPE_PULL = 2 % UInt32
 const PAPI_UPDATETYPE_FIXEDFREQ = 3 % UInt32
 
 struct event_info
-    data::NTuple{6680, UInt8}
+    data::NTuple{23068, UInt8}
 end
 
 function Base.getproperty(x::Ptr{event_info}, f::Symbol)
@@ -898,6 +1070,9 @@ function Base.getproperty(x::Ptr{event_info}, f::Symbol)
     f === :code && return Ptr{NTuple{12, Cuint}}(x + 2536)
     f === :name && return Ptr{NTuple{12, NTuple{256, Cchar}}}(x + 2584)
     f === :note && return Ptr{NTuple{1024, Cchar}}(x + 5656)
+    f === :num_quals && return Ptr{Cint}(x + 6680)
+    f === :quals && return Ptr{NTuple{8, NTuple{1024, Cchar}}}(x + 6684)
+    f === :quals_descrs && return Ptr{NTuple{8, NTuple{1024, Cchar}}}(x + 14876)
     return getfield(x, f)
 end
 
@@ -912,6 +1087,14 @@ function Base.setproperty!(x::Ptr{event_info}, f::Symbol, v)
     unsafe_store!(getproperty(x, f), v)
 end
 
+function Base.propertynames(x::event_info, private::Bool = false)
+    (:event_code, :symbol, :short_descr, :long_descr, :component_index, :units, :location, :data_type, :value_type, :timescope, :update_type, :update_freq, :count, :event_type, :derived, :postfix, :code, :name, :note, :num_quals, :quals, :quals_descrs, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
 const PAPI_event_info_t = event_info
 
 const PAPI_dev_type_id_e = UInt32
@@ -920,7 +1103,7 @@ const PAPI_DEV_TYPE_ID__CUDA = 1 % UInt32
 const PAPI_DEV_TYPE_ID__ROCM = 2 % UInt32
 const PAPI_DEV_TYPE_ID__MAX_NUM = 3 % UInt32
 
-const var"##Ctag#324" = UInt32
+const var"##Ctag#330" = UInt32
 const PAPI_DEV_TYPE_ENUM__FIRST = 0 % UInt32
 const PAPI_DEV_TYPE_ENUM__CPU = 1 % UInt32
 const PAPI_DEV_TYPE_ENUM__CUDA = 2 % UInt32
@@ -1312,7 +1495,6 @@ function PAPI_epc(event, rtime, ptime, ref, core, evt, epc)
     ccall((:PAPI_epc, libpapi), Cint, (Cint, Ptr{Cfloat}, Ptr{Cfloat}, Ptr{Clonglong}, Ptr{Clonglong}, Ptr{Clonglong}, Ptr{Cfloat}), event, rtime, ptime, ref, core, evt, epc)
 end
 
-# no prototype is found for this function at papi.h:1224:8, please use with caution
 function PAPI_rate_stop()
     ccall((:PAPI_rate_stop, libpapi), Cint, ())
 end
@@ -1341,7 +1523,6 @@ function PAPI_hl_region_end(region)
     ccall((:PAPI_hl_region_end, libpapi), Cint, (Ptr{Cchar},), region)
 end
 
-# no prototype is found for this function at papi.h:1241:8, please use with caution
 function PAPI_hl_stop()
     ccall((:PAPI_hl_stop, libpapi), Cint, ())
 end
@@ -1350,15 +1531,9 @@ function PAPI_num_hwctrs()
     ccall((:PAPI_num_hwctrs, libpapi), Cint, ())
 end
 
-const PAPI_VERSION = PAPI_VERSION_NUMBER(7, 0, 0, 0)
+const PAPI_VERSION = PAPI_VERSION_NUMBER(7, 3, 0, 0)
 
 const PAPI_VER_CURRENT = PAPI_VERSION & 0xffff0000
-
-const PAPI_NATIVE_MASK = 0x40000000
-
-const PAPI_PRESET_MASK = 0x80000000
-
-const PAPI_UE_MASK = 0xc0000000
 
 const PAPI_PRESET_AND_MASK = 0x7fffffff
 
@@ -1648,7 +1823,9 @@ const PAPI_EDELAY_INIT = -26
 
 const PAPI_EMULPASS = -27
 
-const PAPI_NUM_ERRORS = 28
+const PAPI_PARTIAL = -28
+
+const PAPI_NUM_ERRORS = 29
 
 const PAPI_NOT_INITED = 0
 
@@ -1975,5 +2152,50 @@ const PAPIF_DMEM_PTE = 12
 const PAPIF_DMEM_MAXVAL = 12
 
 const PAPI_MAX_INFO_TERMS = 12
+
+const PAPI_MAX_COMP_QUALS = 8
+
+
+# function Base.propertynames(x::_papi_all_thr_spec, private::Bool = false)
+#     (:num, :id, :data, if private
+#             fieldnames(typeof(x))
+#         else
+#             ()
+#         end...)
+# end
+#
+# function Base.propertynames(x::_papi_sprofil, private::Bool = false)
+#     (:pr_base, :pr_size, :pr_off, :pr_scale, if private
+#             fieldnames(typeof(x))
+#         else
+#             ()
+#         end...)
+# end
+#
+#
+# function Base.propertynames(x::_papi_itimer_option, private::Bool = false)
+#     (:itimer_num, :itimer_sig, :ns, :flags, if private
+#             fieldnames(typeof(x))
+#         else
+#             ()
+#         end...)
+# end
+#
+# function Base.propertynames(x::_papi_inherit_option, private::Bool = false)
+#     (:eventset, :inherit, if private
+#             fieldnames(typeof(x))
+#         else
+#             ()
+#         end...)
+# end
+#
+# function Base.propertynames(x::_papi_domain_option, private::Bool = false)
+#     (:def_cidx, :eventset, :domain, if private
+#             fieldnames(typeof(x))
+#         else
+#             ()
+#         end...)
+# end
+
 
 end # module

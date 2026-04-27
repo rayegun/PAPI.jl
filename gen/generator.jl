@@ -1,11 +1,13 @@
 using Clang.Generators
 using PAPI_jll
+using Preferences
 
-@assert PAPI_jll.is_available()
+# @assert PAPI_jll.is_available()
 
 cd(@__DIR__)
 
-include_dir = normpath(PAPI_jll.artifact_dir, "include")
+
+include_dir = normpath(expanduser("~/.local/"), "include")
 
 options = load_options(joinpath(@__DIR__, "generator.toml"))
 

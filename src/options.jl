@@ -1,6 +1,6 @@
 const PAPI_LIB_VERSION = Cint(21)
 
-get_option(opt, ptr) = ccall((:PAPI_get_opt, libpapi), Cint, (Cint, Ptr{Cvoid}), opt, ptr)
+get_option(opt, ptr) = API.PAPI_get_opt(opt, ptr)
 
 function version()
     ver = get_option(PAPI_LIB_VERSION, C_NULL)

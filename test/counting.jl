@@ -8,6 +8,18 @@ function computation(n::Int64)
     tmp
 end
 
+
+function counter()
+    events = Event[PAPI.DP_OPS, PAPI.TOT_INS]
+    values = Vector{Counts}(undef, length(events))
+
+    evtset = start_counters(events)
+    c = computation(100) # perform 100 double precision operations
+    read_counters!(evtset, values)
+    stop_counters(evtset)
+    return c, values
+end
+
 @testset "counting" begin
     events = Event[PAPI.DP_OPS, PAPI.TOT_INS]
     values = Vector{Counts}(undef, length(events))

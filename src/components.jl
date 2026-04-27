@@ -32,10 +32,10 @@ function iterate(comp::Component, id::Cint)
 end
 
 function find_component(name::AbstractString)
-    numcmp = ccall((:PAPI_num_components, libpapi), Cint, ())
+    numcmp = API.PAPI_num_components()
 
     for cid in 0:numcmp-1
-        info = ccall((:PAPI_get_component_info, libpapi), Ptr{UInt8}, (Cint,), cid)
+        info = API.PAPI_get_component_info(cid)
         if info == C_NULL
             throw(PAPIError("PAPI_get_component_info returned NULL"))
         end
@@ -50,10 +50,10 @@ function find_component(name::AbstractString)
 end
 
 function list_components()
-    numcmp = ccall((:PAPI_num_components, libpapi), Cint, ())
+    numcmp = API.PAPI_num_components()
 
     map(0:(numcmp-1)) do cid
-        info = ccall((:PAPI_get_component_info, libpapi), Ptr{UInt8}, (Cint,), cid)
+        info = API.PAPI_get_component_info(cid)
         if info == C_NULL
             throw(PAPIError("PAPI_get_component_info returned NULL"))
         end

@@ -16,23 +16,24 @@ else
     const libpapi = libPAPI_preference
 end
 
+include("API/7/libPAPI.jl")
 function lib_version()
-    PAPI_LIB_VERSION = Cint(21)
-    return ccall((:PAPI_get_opt, libpapi), Cint, (Cint, Ptr{Cvoid}), PAPI_LIB_VERSION, C_NULL)
+    API.PAPI_LIB_VERSION
+    return API.PAPI_get_opt(PAPI_LIB_VERSION, C_NULL)
 end
 
-if libpapi !== nothing
-    major = lib_version() >> 24
-    api_file = joinpath(@__DIR__, "API", string(major), "libPAPI.jl")
-    if !isfile(api_file)
-        @warn "File an issue to regenerate headers for PAPI version" major
-    else
-        include(api_file)
-        is_available() = true
-    end
-else
-    is_available() = false
-end
+# if libpapi !== nothing
+#     major = lib_version() >> 24
+#     api_file = joinpath(@__DIR__, "API", string(major), "libPAPI.jl")
+#     if !isfile(api_file)
+#         @warn "File an issue to regenerate headers for PAPI version" major
+#     else
+#         include(api_file)
+#         is_available() = true
+#     end
+# else
+#     is_available() = false
+# end
 
 """
     locate()
@@ -49,7 +50,7 @@ end
 """
     set_library!(path)
 
-Change the library path used by PAPI.jl for `libpapi.so` to `path`. 
+Change the library path used by PAPI.jl for `libpapi.so` to `path`.
 
 !!! note
     You will need to restart Julia to use the new library.
@@ -63,10 +64,7 @@ function set_library!(path)
     if !ispath(path)
         error("PAPI library path $path not found")
     end
-    @set_preferences!(
-        "libPAPI_path" => realpath(path),
-        force=true
-    )
+    @set_preferences!("libPAPI_path" => realpath(path))
     @warn "PAPI library path changed, you will need to restart Julia for the change to take effect" path
 
     if VERSION <= v"1.6.5" || VERSION == v"1.7.0"
@@ -112,7 +110,7 @@ function __init__()
         end
     end
 
-    if is_available()
+#    if is_available()
         # init the library and make sure that some counters are available
         rv = API.PAPI_library_init(API.PAPI_VER_CURRENT)
         if rv != API.PAPI_VER_CURRENT
@@ -129,7 +127,7 @@ function __init__()
 
         REFCOUNT[] += 1
         atexit(deref_shutdown)
-    end
+#    end
 end
 
 """
@@ -140,7 +138,7 @@ Get the number of hardware counters available on the system
 `PAPI_num_counters()`` returns the number of hardware counters available on the system.
 """
 function num_counters()
-    errcode = ccall((:PAPI_num_hwctrs, libpapi), Cint, ())
+    errcode = API.PAPI_num_hwctrs()
     if errcode < 0
         throw(PAPIError(errcode))
     else

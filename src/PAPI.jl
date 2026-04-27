@@ -110,24 +110,30 @@ function __init__()
         end
     end
 
-#    if is_available()
-        # init the library and make sure that some counters are available
-        rv = API.PAPI_library_init(API.PAPI_VER_CURRENT)
-        if rv != API.PAPI_VER_CURRENT
-            if rv > 0
-                error("PAPI library version mismatch!")
-            else
-                throw(PAPIError(rv))
-            end
-        end
+    # Skip libpapi initialization when no library is available (e.g. macOS
+    # Apple Silicon, where PAPI_jll has no binary). PAPI.jl still loads so
+    # downstream packages can import it; any actual counter call raises
+    # `error("libpapi not available...")` from `locate()`.
+    if libpapi === nothing
+        return nothing
+    end
 
-        if num_counters() == 0
-            error("PAPI init error: No counters are available on the current system")
+    # init the library and make sure that some counters are available
+    rv = API.PAPI_library_init(API.PAPI_VER_CURRENT)
+    if rv != API.PAPI_VER_CURRENT
+        if rv > 0
+            error("PAPI library version mismatch!")
+        else
+            throw(PAPIError(rv))
         end
+    end
 
-        REFCOUNT[] += 1
-        atexit(deref_shutdown)
-#    end
+    if num_counters() == 0
+        error("PAPI init error: No counters are available on the current system")
+    end
+
+    REFCOUNT[] += 1
+    atexit(deref_shutdown)
 end
 
 """
